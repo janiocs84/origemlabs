@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind v4: content paths via @source (substitui content[] do v3) */
+@source "../**/*.{js,ts,jsx,tsx,mdx}";
+
 :root {
   --background: #121316;
   --foreground: #e8e9eb;

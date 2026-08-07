@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800" viewBox="0 0 1400 800" role="img" aria-label="Placeholder Landing Page Alpha">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#182014"/>
+      <stop offset="100%" stop-color="#121316"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="800" fill="url(#g)"/>
+  <circle cx="1100" cy="120" r="200" fill="#76B900" opacity="0.1"/>
+  <rect x="140" y="200" width="640" height="48" rx="8" fill="#e8e9eb" opacity="0.3"/>
+  <rect x="140" y="280" width="480" height="20" rx="5" fill="#e8e9eb" opacity="0.15"/>
+  <rect x="140" y="360" width="200" height="52" rx="8" fill="#76B900" opacity="0.85"/>
+  <text x="140" y="740" fill="#76B900" font-family="system-ui,sans-serif" font-size="22" opacity="0.7">REPLACE_IMAGE · landing-alpha</text>
+</svg>

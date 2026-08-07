@@ -8,6 +8,24 @@ const FAVICON_INACTIVE = "/fav_02.svg";
 function setFavicon(href: string) {
   if (typeof document === "undefined") return;
 
+  // Remove ícones padrão/conflitantes (ico, apple-touch, etc.)
+  document
+    .querySelectorAll<HTMLLinkElement>(
+      "link[rel='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']",
+    )
+    .forEach((el) => {
+      const current = el.getAttribute("href") ?? "";
+      if (
+        current.includes("favicon.ico") ||
+        current.includes("icon.svg") ||
+        current.includes("apple-icon") ||
+        el.rel === "apple-touch-icon" ||
+        el.rel === "shortcut icon"
+      ) {
+        el.remove();
+      }
+    });
+
   let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
   if (!link) {
     link = document.createElement("link");
@@ -17,7 +35,7 @@ function setFavicon(href: string) {
 
   if (link.getAttribute("href") === href) return;
   link.type = "image/svg+xml";
-  link.href = href;
+  link.setAttribute("href", href);
 }
 
 export function DynamicFavicon() {

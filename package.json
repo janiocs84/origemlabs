@@ -14,12 +14,15 @@
     "postcss": "^8",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "three": "0.182.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.182.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "typescript": "^5"

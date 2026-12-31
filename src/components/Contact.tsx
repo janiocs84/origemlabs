@@ -1,31 +1,43 @@
-import { Flask } from "@/components/Flask";
+import Image from "next/image";
+import Link from "next/link";
+import { PROJECTS } from "@/data/projects";
 import { MAILTO, SITE } from "@/data/site";
 
+/** Final escuro da página: convite, contato e rodapé. */
 export function Contact() {
   return (
-    <section id="contato" className="overflow-hidden bg-green">
-      <div className="wrap grid items-end gap-10 pt-16 md:grid-cols-[1fr_auto] md:pt-24">
-        <div className="pb-16 md:pb-24">
-          <h2 className="title max-w-[18ch]">Tem um processo que ainda depende de planilha?</h2>
-          <p className="mt-5 max-w-[46ch] text-lg">
-            Conte como funciona hoje. A gente responde com uma ideia de solução e os próximos passos.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <div className="night" data-night>
+      <section id="contato" className="wrap final">
+        <div className="over">
+          <h2 className="display">O próximo projeto pode ser o seu.</h2>
+          <p className="lead">Conte o que hoje toma tempo da sua equipe. A gente responde com uma ideia de solução.</p>
+          <div className="actions">
             {SITE.whatsapp ? (
-              <a href={`https://wa.me/${SITE.whatsapp}`} className="btn bg-ink text-white">
+              <a href={`https://wa.me/${SITE.whatsapp}`} className="pill bright">
                 Chamar no WhatsApp
               </a>
             ) : null}
-            <a href={MAILTO} className={SITE.whatsapp ? "py-3 font-semibold underline" : "btn bg-ink text-white"}>
+            <a href={MAILTO} className="pill bright">
               {SITE.email}
             </a>
-            <a href={`https://www.instagram.com/${SITE.instagram}`} className="py-3 font-semibold underline">
-              @{SITE.instagram} no Instagram
+            <a href={`https://www.instagram.com/${SITE.instagram}`} className="pill">
+              @{SITE.instagram}
             </a>
           </div>
         </div>
-        <Flask glass="#121316" liquid="#ffffff" className="-mb-6 hidden h-80 md:block" />
-      </div>
-    </section>
+        <div className="stage" data-shape="flask" data-line-end />
+      </section>
+      <footer className="wrap over footer">
+        <Image src="/img/labs_01.svg" alt="Origem Labs" width={150} height={47} />
+        <ul>
+          {PROJECTS.map((project) => (
+            <li key={project.slug}>
+              <Link href={`/projetos/${project.slug}`}>{project.title}</Link>
+            </li>
+          ))}
+        </ul>
+        <p>© {new Date().getFullYear()} Origem Labs</p>
+      </footer>
+    </div>
   );
 }

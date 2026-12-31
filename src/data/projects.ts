@@ -1,3 +1,5 @@
+import type { ShapeName } from "@/experience/shapes";
+
 export type Project = {
   slug: string;
   title: string;
@@ -7,12 +9,10 @@ export type Project = {
   description: string;
   features: { title: string; text: string }[];
   stack: string[];
-  image: string;
-  imageAlt: string;
-  imageNote?: string;
+  image?: { src: string; alt: string; note: string };
   extraImage?: { src: string; alt: string };
-  /** Cores do bloco e do frasco de cada projeto */
-  colors: { field: string; text: string; glass: string; liquid: string };
+  /** Forma que os cubos assumem neste projeto */
+  shape: ShapeName;
 };
 
 export const PROJECTS: Project[] = [
@@ -32,14 +32,16 @@ export const PROJECTS: Project[] = [
       { title: "Ranking anual", text: "Resultados de atletas e escolas somados ao longo do ano." },
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PWA offline"],
-    image: "/projetos/karate-lab.webp",
-    imageAlt: "Placar de luta do Karate Lab: 5 a 3, com 47 segundos no cronômetro",
-    imageNote: "Tela real do sistema, com nomes fictícios.",
+    image: {
+      src: "/projetos/karate-lab.webp",
+      alt: "Placar de luta do Karate Lab: 5 a 3, com 47 segundos no cronômetro",
+      note: "Tela real do sistema, com nomes fictícios.",
+    },
     extraImage: {
       src: "/projetos/karate-lab-portal.webp",
       alt: "Página inicial do portal Karate Lab",
     },
-    colors: { field: "#121316", text: "#ffffff", glass: "#ffffff", liquid: "#e60000" },
+    shape: "karate",
   },
   {
     slug: "mutual-lab",
@@ -57,52 +59,32 @@ export const PROJECTS: Project[] = [
       { title: "Portal do consultor", text: "Cada consultor acompanha os próprios números no celular." },
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Vercel"],
-    image: "/projetos/mutual-lab.webp",
-    imageAlt: "Ranking comercial do Mutual Lab com placar por equipe e tabela de consultores",
-    imageNote: "Tela real do sistema, com dados fictícios.",
-    colors: { field: "#5054a1", text: "#ffffff", glass: "#ffffff", liquid: "#c9ccf5" },
+    image: {
+      src: "/projetos/mutual-lab.webp",
+      alt: "Ranking comercial do Mutual Lab com placar por equipe e tabela de consultores",
+      note: "Tela real do sistema, com dados fictícios.",
+    },
+    shape: "map",
   },
   {
     slug: "jr-protecao-veicular",
     title: "JR Proteção Veicular",
     kind: "Site institucional e cotação",
     status: "Nova versão em criação",
-    summary:
-      "O novo site da JR coloca a cotação na primeira tela e entrega o pedido pronto no WhatsApp.",
+    summary: "Um site novo, do zero, para quem quer proteger moto, carro ou caminhão e resolver tudo pelo celular.",
     description:
-      "A marca, as cores e as fotos da JR continuam. O que muda é o caminho: quem chega escolhe moto, carro ou caminhão, preenche poucos campos e já fala com a equipe.",
+      "A JR já tem público e história. O novo site organiza as informações da associação e encurta o caminho entre a dúvida e o pedido de cotação.",
     features: [
-      { title: "Cotação no topo", text: "O formulário aparece antes de qualquer rolagem." },
-      { title: "Mensagem pronta", text: "O WhatsApp abre com os dados do veículo preenchidos." },
+      { title: "Cotação simples", text: "Poucos campos, e a conversa continua no WhatsApp." },
       { title: "Feito para o celular", text: "Botões grandes e leitura fácil na rua." },
     ],
     stack: ["HTML", "CSS", "JavaScript"],
-    image: "/projetos/jr-protecao-veicular.webp",
-    imageAlt: "Novo site da JR Proteção Veicular com formulário de cotação na primeira tela",
-    imageNote: "Prévia do novo site, ainda não publicada.",
-    colors: { field: "#fbdf4b", text: "#020a5c", glass: "#020a80", liquid: "#020a80" },
-  },
-  {
-    slug: "bravo-protecao-veicular",
-    title: "Bravo Proteção Veicular",
-    kind: "Marca digital e site",
-    status: "Em criação",
-    summary:
-      "Um site do zero para a Bravo, com simulador de rateio e um caminho simples para pedir cotação.",
-    description:
-      "A Bravo começa na internet com linguagem própria: explica como o associativismo funciona, simula o rateio e orienta quem teve um problema na estrada.",
-    features: [
-      { title: "Simulador de rateio", text: "Mostra na prática como o custo é dividido." },
-      { title: "Guia de ocorrência", text: "O que fazer, passo a passo, depois de um imprevisto." },
-      { title: "Pedido de cotação", text: "Monta a mensagem para a equipe em poucos toques." },
-    ],
-    stack: ["HTML", "CSS", "JavaScript"],
-    image: "/projetos/bravo-protecao-veicular.webp",
-    imageAlt: "Prévia do site da Bravo com caminhão, carro e moto em uma estrada ao pôr do sol",
-    imageNote: "Prévia do site, com marca provisória.",
-    colors: { field: "#d41428", text: "#ffffff", glass: "#ffffff", liquid: "#ffd3c9" },
+    shape: "car",
   },
 ];
+
+/** Projetos que ainda vão ganhar página própria. */
+export const COMING_SOON = ["Bravo Proteção Veicular"];
 
 export function getProjectBySlug(slug: string): Project | undefined {
   return PROJECTS.find((project) => project.slug === slug);

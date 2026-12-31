@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
+import { Experience } from "@/components/Experience";
 import { Header } from "@/components/Header";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
 
@@ -25,59 +25,57 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <>
+      <Experience />
       <Header />
       <main>
-        <section style={{ background: project.colors.field, color: project.colors.text }}>
-          <div className="wrap grid items-end gap-x-14 gap-y-5 pt-14 pb-10 md:grid-cols-[1fr_1fr] md:pt-20">
-            <div>
-              <h1 className="title">{project.title}</h1>
-              <p className="mt-3 font-semibold">
-                {project.kind}. {project.status}.
-              </p>
-            </div>
-            <p className="max-w-[52ch] text-lg">{project.description}</p>
+        <section className="wrap project-top">
+          <div className="over">
+            <p className="kind">
+              {project.kind}. {project.status}.
+            </p>
+            <h1 className="display">{project.title}</h1>
+            <p className="lead">{project.description}</p>
           </div>
-          <figure className="wrap pb-14 md:pb-20">
-            <Image
-              src={project.image}
-              alt={project.imageAlt}
-              width={1600}
-              height={1000}
-              priority
-              sizes="(min-width: 1280px) 1240px, 100vw"
-              className="h-auto w-full rounded-lg ring-1 ring-current/30"
-            />
-            {project.imageNote ? <figcaption className="mt-3 text-sm">{project.imageNote}</figcaption> : null}
-          </figure>
+          <div className="stage" data-shape={project.shape} />
         </section>
 
-        <section className="wrap grid gap-x-14 gap-y-10 py-16 md:grid-cols-[1fr_2fr] md:py-24">
-          <div>
-            <h2 className="title">O que ele faz</h2>
-            <p className="mt-6 text-ink/75">Feito com {project.stack.join(", ")}.</p>
-          </div>
-          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+        <section className="wrap over project-body">
+          {project.image ? (
+            <figure>
+              <Image
+                src={project.image.src}
+                alt={project.image.alt}
+                width={1600}
+                height={1000}
+                sizes="(min-width: 1280px) 1180px, 100vw"
+                data-tilt
+              />
+              <figcaption>{project.image.note}</figcaption>
+            </figure>
+          ) : null}
+          <h2 className="display">O que ele faz</h2>
+          <dl className="services">
             {project.features.map((feature) => (
               <div key={feature.title}>
-                <dt className="text-xl font-bold tracking-tight">{feature.title}</dt>
-                <dd className="mt-2">{feature.text}</dd>
+                <dt>{feature.title}</dt>
+                <dd>{feature.text}</dd>
               </div>
             ))}
           </dl>
+          <p className="stack">Feito com {project.stack.join(", ")}.</p>
           {project.extraImage ? (
             <Image
               src={project.extraImage.src}
               alt={project.extraImage.alt}
               width={1600}
               height={1000}
-              sizes="(min-width: 1280px) 1240px, 100vw"
-              className="h-auto w-full rounded-lg ring-1 ring-current/30 md:col-span-2"
+              sizes="(min-width: 1280px) 1180px, 100vw"
+              data-tilt
             />
           ) : null}
         </section>
-        <Contact />
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

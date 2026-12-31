@@ -15,18 +15,25 @@ export const SERVICES = [
   {
     title: "Sistemas de gestão",
     text: "Painéis, cadastros, permissões, metas e comissões em um lugar só, ligados ao sistema que a empresa já usa.",
-    example: "mutual-lab",
   },
   {
     title: "Operação em tempo real",
     text: "Telas para quem trabalha no balcão, na quadra ou na rua, que continuam funcionando quando a internet cai.",
-    example: "karate-lab",
   },
   {
-    title: "Sites que geram contato",
-    text: "Páginas rápidas e claras, com pedido de cotação que chega pronto no WhatsApp da equipe.",
-    example: "jr-protecao-veicular",
+    title: "Mapas e indicadores",
+    text: "Seus dados viram mapa, ranking e meta, para decidir onde agir primeiro.",
   },
+  {
+    title: "Sites que chamam atenção",
+    text: "Páginas com cena própria, como esta, leves no celular e fáceis de achar no Google.",
+  },
+] as const;
+
+export const MANIFESTO = [
+  { title: "Nada de modelo pronto.", text: "Cada sistema começa do problema de quem vai usar, não de um tema comprado." },
+  { title: "Tem que aguentar o mundo real.", text: "Internet que cai, tela pequena, gente com pressa. É para isso que a gente testa." },
+  { title: "Você vê antes de a obra começar.", text: "Primeiro um protótipo que dá para clicar. Depois, o sistema." },
 ] as const;
 
 export const STEPS = [

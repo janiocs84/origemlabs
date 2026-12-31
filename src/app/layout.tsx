@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Onest } from "next/font/google";
 import { SITE } from "@/data/site";
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
+const onest = Onest({ variable: "--font-onest", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={schibsted.variable}>
+    <html lang="pt-BR" className={onest.variable}>
       <body>{children}</body>
     </html>
   );

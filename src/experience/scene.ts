@@ -5,16 +5,13 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
-  Mesh,
   MeshStandardMaterial,
   NeutralToneMapping,
   PCFSoftShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
   PMREMGenerator,
   Quaternion,
   Scene,
-  ShadowMaterial,
   Vector3,
   WebGLRenderer,
   Euler,
@@ -59,12 +56,12 @@ export function createScene(canvas: HTMLCanvasElement, stages: HTMLElement[]) {
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.42;
 
   const camera = new PerspectiveCamera(40, 1, 200, 5000);
   camera.position.z = CAMERA_DISTANCE;
 
-  const sun = new DirectionalLight("#fff3df", 2.7);
+  const sun = new DirectionalLight("#fff1dd", 2.9);
   sun.position.set(-520, 760, 900);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -73,10 +70,12 @@ export function createScene(canvas: HTMLCanvasElement, stages: HTMLElement[]) {
   sun.shadow.normalBias = 1.5;
   scene.add(sun, sun.target);
 
-  const wall = new Mesh(new PlaneGeometry(1, 1), new ShadowMaterial({ opacity: 0.17, color: "#3a2f1c" }));
-  wall.position.z = -190;
-  wall.receiveShadow = true;
-  scene.add(wall);
+  // Luzes coloridas de contorno: roxo de um lado, verde do outro.
+  const violet = new DirectionalLight("#8a4dff", 3.4);
+  violet.position.set(900, 200, -700);
+  const lime = new DirectionalLight("#b6ff3a", 1.5);
+  lime.position.set(-900, -500, -300);
+  scene.add(violet, lime);
 
   const shapes = buildShapes();
   const names = Object.keys(shapes) as ShapeName[];
@@ -123,7 +122,6 @@ export function createScene(canvas: HTMLCanvasElement, stages: HTMLElement[]) {
     camera.aspect = width / height;
     camera.fov = (2 * Math.atan(height / 2 / CAMERA_DISTANCE) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    wall.scale.set(width * 1.4, height * 1.4, 1);
     const shadow = sun.shadow.camera;
     const reach = Math.max(width, height) * 0.62;
     shadow.left = shadow.bottom = -reach;
@@ -172,13 +170,14 @@ export function createScene(canvas: HTMLCanvasElement, stages: HTMLElement[]) {
     pointer.y = lerp(pointer.y, pointer.ty, 0.08);
     pointer.power *= 0.985;
 
-    group.position.set(lerp(from.x, to.x, progress), lerp(from.y, to.y, progress), 0);
+    const float = still ? 0 : Math.sin(time * 0.9) * 7;
+    group.position.set(lerp(from.x, to.x, progress), lerp(from.y, to.y, progress) + float, 0);
     const travel = Math.sin(progress * Math.PI);
     const sway = still ? 0 : Math.sin(time * 0.5) * 0.07;
     group.rotation.set(
       lerp(a.pitch, b.pitch, progress) - (pointer.y / Math.max(height, 1)) * 0.22,
       lerp(a.yaw, b.yaw, progress) + sway + (pointer.x / Math.max(width, 1)) * 0.4 + travel * 1.1,
-      0,
+      lerp(a.roll, b.roll, progress),
     );
     group.scale.setScalar(size);
     group.updateMatrixWorld();
@@ -210,15 +209,15 @@ export function createScene(canvas: HTMLCanvasElement, stages: HTMLElement[]) {
       let grow = lerp(p.size, q.size, t) * smoothstep(0, 0.35, open);
       if (!still && kind === 1) position.y += Math.sin(time * 2.1 + p.x * 0.55) * 0.34;
       if (!still && kind === 2) {
-        position.y += Math.sin(time * 1.3 + Math.round(p.x / 5)) * 0.8;
-        position.x += Math.sin(time * 0.9 + Math.round(p.x / 5) * 2) * 0.3;
+        position.y += (Math.sin(time * 1.3) + 1) * 0.7;
+        position.x += Math.sin(time * 0.9) * 0.35;
       }
       // Os cubos abrem espaço para o ponteiro.
       const dx = position.x - local.x;
       const dy = position.y - local.y;
       const near = Math.hypot(dx, dy);
-      if (pointer.power > 0.02 && near < 5.5) {
-        const push = (1 - near / 5.5) ** 2 * 3.4 * pointer.power;
+      if (pointer.power > 0.02 && near < 7) {
+        const push = (1 - near / 7) ** 2 * 3.4 * pointer.power;
         position.x += (dx / (near + 0.01)) * push;
         position.y += (dy / (near + 0.01)) * push;
         position.z += push * 1.4;

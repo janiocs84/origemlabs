@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Onest } from "next/font/google";
+import { Bagel_Fat_One, Onest, Pixelify_Sans } from "next/font/google";
 import { SITE } from "@/data/site";
 import "./globals.css";
 
 const onest = Onest({ variable: "--font-onest", subsets: ["latin"] });
+const bagel = Bagel_Fat_One({ variable: "--font-bagel", subsets: ["latin"], weight: "400" });
+const pixelify = Pixelify_Sans({ variable: "--font-pixelify", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={onest.variable}>
+    <html lang="pt-BR" className={`${onest.variable} ${bagel.variable} ${pixelify.variable}`}>
       <body>{children}</body>
     </html>
   );

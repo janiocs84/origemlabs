@@ -11,8 +11,7 @@ export function Header() {
   return (
     <header className="topbar">
       <Link href="/" aria-label="Origem Labs, página inicial" className="logo">
-        <Image src="/img/labs_ink.svg" alt="" width={150} height={47} priority className="on-light" />
-        <Image src="/img/labs_01.svg" alt="" width={150} height={47} priority className="on-dark" />
+        <Image src="/img/labs_01.svg" alt="" width={150} height={47} priority />
       </Link>
       <nav aria-label="Principal">
         {LINKS.map((link) => (

@@ -8,23 +8,18 @@ export type Shape = {
   /** Inclinação de descanso, em radianos */
   pitch: number;
   yaw: number;
+  roll: number;
 };
-export type ShapeName = "flask" | "karate" | "map" | "car" | "cursor";
+export type ShapeName = "monster" | "karate" | "map" | "car" | "slime" | "rocket";
 
 const PAPER = "#f7f4ec";
 const INK = "#1b1d22";
-const GREEN = "#76b900";
+const GREEN = "#86cf0c";
+const LIME = "#c6f25a";
+const ORANGE = "#ff5a2a";
+const YELLOW = "#ffc21a";
 
 const FLASK = `
-.........gg..........
-.........gg..........
-.....................
-......ggg...g........
-.....ggggg.ggg.......
-.....ggggg..g........
-.....ggggg...........
-......ggg............
-.....................
 .....###########.....
 .....###########.....
 .....###########.....
@@ -50,27 +45,7 @@ const FLASK = `
 .###################.
 ..#################..`;
 
-const CURSOR = `
-##..........
-#o#.........
-#oo#........
-#ooo#.......
-#oooo#......
-#ooooo#.....
-#oooooo#....
-#ooooooo#...
-#oooooooo#..
-#ooooooooo#.
-#oooooo#####
-#ooo#oo#....
-#oo##oo#....
-#o#..#oo#...
-##...#oo#...
-#.....#oo#..
-......#oo#..
-.......##...`;
-
-function finish(cells: Cell[], pitch: number, yaw: number): Shape {
+function finish(cells: Cell[], pitch: number, yaw: number, roll = 0): Shape {
   const range = (key: "x" | "y" | "z") => {
     const values = cells.map((cell) => cell[key]);
     return [Math.min(...values), Math.max(...values)] as const;
@@ -92,6 +67,7 @@ function finish(cells: Cell[], pitch: number, yaw: number): Shape {
     height: spanY * Math.cos(pitch) + spanZ * Math.sin(pitch),
     pitch,
     yaw,
+    roll,
   };
 }
 
@@ -116,15 +92,22 @@ function extrude(art: string, depths: Record<string, { depth: number; color: str
   return cells;
 }
 
-/** Grade ocupada: guarda uma cor por posição e devolve só os cubos visíveis. */
-class Grid {
-  private map = new Map<string, string>();
+type Voxel = { color: string; kind: Kind };
 
-  set(x: number, y: number, z: number, color: string) {
-    this.map.set(`${x},${y},${z}`, color);
+/** Grade ocupada: guarda um cubo por posição e devolve só os visíveis. */
+class Grid {
+  private map = new Map<string, Voxel>();
+
+  set(x: number, y: number, z: number, color: string, kind: Kind = "solid") {
+    this.map.set(`${x},${y},${z}`, { color, kind });
   }
 
-  capsule(a: number[], b: number[], radius: number, color: string) {
+  add(cells: Cell[], dx: number, dy: number, dz: number) {
+    for (const cell of cells) this.set(cell.x + dx, cell.y + dy, cell.z + dz, cell.color, cell.kind);
+  }
+
+  /** Tubo arredondado entre dois pontos. Com pontos iguais, vira uma esfera. */
+  capsule(a: number[], b: number[], radius: number, color: string, kind: Kind = "solid") {
     const lo = a.map((value, i) => Math.floor(Math.min(value, b[i]) - radius));
     const hi = a.map((value, i) => Math.ceil(Math.max(value, b[i]) + radius));
     const ab = b.map((value, i) => value - a[i]);
@@ -135,13 +118,35 @@ class Grid {
           const p = [x, y, z];
           const t = Math.min(1, Math.max(0, p.reduce((sum, v, i) => sum + (v - a[i]) * ab[i], 0) / len2));
           const d2 = p.reduce((sum, v, i) => sum + (v - a[i] - ab[i] * t) ** 2, 0);
-          if (d2 <= radius * radius) this.set(x, y, z, color);
+          if (d2 <= radius * radius) this.set(x, y, z, color, kind);
         }
+  }
+
+  /** Vários tubos em sequência, afinando até a ponta. */
+  limb(points: number[][], from: number, to: number, color: string) {
+    for (let i = 0; i < points.length - 1; i++) {
+      const t = i / Math.max(1, points.length - 2);
+      this.capsule(points[i], points[i + 1], from + (to - from) * t, color);
+    }
+  }
+
+  /** Pinta o cubo da frente (maior z) em cada coluna que passa no teste. */
+  paint(x0: number, x1: number, y0: number, y1: number, color: (x: number, y: number) => string | null) {
+    for (let x = x0; x <= x1; x++)
+      for (let y = y0; y <= y1; y++) {
+        const tone = color(x, y);
+        if (!tone) continue;
+        for (let z = 40; z > -40; z--)
+          if (this.map.has(`${x},${y},${z}`)) {
+            this.set(x, y, z, tone);
+            break;
+          }
+      }
   }
 
   surface(): Cell[] {
     const cells: Cell[] = [];
-    for (const [key, color] of this.map) {
+    for (const [key, voxel] of this.map) {
       const [x, y, z] = key.split(",").map(Number);
       const hidden =
         this.map.has(`${x + 1},${y},${z}`) &&
@@ -150,64 +155,123 @@ class Grid {
         this.map.has(`${x},${y - 1},${z}`) &&
         this.map.has(`${x},${y},${z + 1}`) &&
         this.map.has(`${x},${y},${z - 1}`);
-      if (!hidden) cells.push({ x, y, z, color, kind: "solid" });
+      if (!hidden) cells.push({ x, y, z, color: voxel.color, kind: voxel.kind });
     }
     return cells;
   }
 }
 
-function flask() {
-  return finish(
-    extrude(FLASK, {
-      "#": { depth: 5, color: PAPER },
-      l: { depth: 3, color: GREEN, kind: "liquid" },
-      g: { depth: 3, color: GREEN, kind: "bubble" },
-    }),
-    0.1,
-    -0.42,
-  );
+/** Rosto do monstrinho: um olho grande, um pequeno, boca torta e as bolhas do logo sobre a cabeça. */
+function head(grid: Grid, cx: number, cy: number, cz: number, r: number) {
+  grid.capsule([cx, cy, cz], [cx, cy, cz], r, GREEN);
+  const eye = (ox: number, oy: number, size: number, look: number) => {
+    const ex = cx + ox * r;
+    const ey = cy + oy * r;
+    const ez = cz + Math.sqrt(Math.max(0, 1 - ox * ox - oy * oy)) * r - size * 0.35;
+    grid.capsule([ex, ey, ez], [ex, ey, ez], size, "#ffffff");
+    const disc = (radius: number, color: string) =>
+      grid.paint(Math.floor(ex - size), Math.ceil(ex + size), Math.floor(ey - size), Math.ceil(ey + size), (x, y) =>
+        Math.hypot(x - ex - look, y - ey) <= radius ? color : null,
+      );
+    disc(size * 0.56, INK);
+    if (size > 3) grid.paint(Math.round(ex - 1), Math.round(ex - 1), Math.round(ey + 1), Math.round(ey + 1), () => "#ffffff");
+  };
+  eye(-0.36, 0.28, r * 0.46, r * 0.06);
+  eye(0.52, 0.42, r * 0.28, 0);
+  const my = cy - r * 0.34;
+  const half = r * 0.6;
+  grid.paint(Math.floor(cx - half), Math.ceil(cx + half), Math.floor(my - r), Math.ceil(my + r * 0.3), (x, y) => {
+    const dx = (x - cx) / half;
+    if (Math.abs(dx) > 1) return null;
+    const top = my + dx * r * 0.12;
+    const bottom = top - (1 - dx * dx) * r * 0.42 - 0.6;
+    if (y > top || y < bottom) return null;
+    const tooth = r > 6 ? Math.abs(Math.round(x - cx) + 1) % 4 < 2 : Math.round(x - cx) === -1;
+    return tooth && y > top - (r > 6 ? 2 : 1) ? "#ffffff" : "#4a0f2e";
+  });
+  const bubble = (ox: number, oy: number, size: number) => {
+    const at = [Math.round(cx + ox * r), Math.round(cy + oy * r), cz];
+    grid.capsule(at, at, size, LIME, "bubble");
+  };
+  bubble(-0.3, 1.42, Math.max(1, r * 0.24));
+  bubble(0.36, 1.6, Math.max(1, r * 0.16));
+  bubble(0, 2, Math.max(0.6, r * 0.11));
 }
 
-function cursor() {
-  return finish(extrude(CURSOR, { "#": { depth: 4, color: INK }, o: { depth: 4, color: GREEN } }), 0.12, 0.45);
+function monster() {
+  const grid = new Grid();
+  grid.add(
+    extrude(FLASK, {
+      "#": { depth: 7, color: PAPER },
+      l: { depth: 5, color: GREEN, kind: "liquid" },
+    }),
+    0,
+    0,
+    0,
+  );
+  // O corpo sobe pelo gargalo e escorre pela borda.
+  grid.capsule([10, 9, 0], [10, 25, 0], 2.4, GREEN);
+  grid.capsule([10, 26, 0], [10, 29, 0], 6.2, GREEN);
+  grid.capsule([4, 25, 2], [4, 19, 3], 1.4, GREEN);
+  grid.capsule([8, 25, 4], [8, 21, 4], 1.3, GREEN);
+  grid.capsule([16, 25, 2], [16, 16, 2], 1.5, GREEN);
+  head(grid, 10, 35, 0, 9.4);
+  grid.limb([[4, 28, 0], [-4, 27, 1], [-10, 31, 2], [-12, 38, 2], [-9, 42, 2]], 2.6, 1.4, GREEN);
+  grid.limb([[16, 28, 0], [24, 26, 1], [30, 28, 2], [33, 34, 2], [31, 38, 2]], 2.6, 1.4, GREEN);
+  for (const [x, y] of [[-4, 27], [-7, 29], [-10, 32], [-12, 36], [24, 26], [27, 27], [30, 29], [32, 33]])
+    grid.paint(x, x + 1, y - 1, y, () => LIME);
+  return finish(grid.surface(), 0.06, -0.24);
+}
+
+function slime() {
+  const grid = new Grid();
+  // Corpo em gota: largo embaixo, estreito em cima.
+  grid.capsule([0, 7, 0], [0, 7, 0], 9.6, GREEN);
+  grid.capsule([0, 11, 0], [0, 14, 0], 8, GREEN);
+  head(grid, 0, 17, 0, 7.4);
+  for (const side of [-1, 1]) {
+    grid.limb([[side * 4, 0, 0], [side * 4.5, -4, 0]], 2.2, 2, GREEN);
+    grid.capsule([side * 4.5, -6, 1], [side * 5, -6, 3], 2, ORANGE);
+    grid.limb([[side * 8, 12, 0], [side * 14, 15, 1], [side * 16, 22, 1]], 2, 1.7, GREEN);
+    grid.capsule([side * 16, 24, 1], [side * 16, 24, 1], 2.2, LIME);
+  }
+  return finish(grid.surface(), 0.08, 0.3);
 }
 
 function karate() {
   const grid = new Grid();
   const gi = "#fbfaf6";
-  const skin = "#c98d63";
-  grid.capsule([1, 3, 0], [0, 13, 0], 2.1, gi);
-  grid.capsule([1, 0, 0], [3, 0, 0], 1.5, skin);
-  grid.capsule([1, 13, 0], [12, 20, 0], 2, gi);
-  grid.capsule([14, 21, 0], [16, 23, 0], 1.6, "#e2231a");
-  grid.capsule([0, 14, 0], [-5, 21, 0], 3, gi);
-  grid.capsule([-5, 21, 3], [0, 20, 5], 1.6, gi);
-  grid.capsule([1, 21, 5], [2, 24, 5], 1.6, "#e2231a");
-  grid.capsule([-5, 21, -3], [-10, 17, -4], 1.6, gi);
-  grid.capsule([-9, 15, -4], [-7, 15, -4], 1.6, "#e2231a");
-  grid.capsule([-8, 27, 0], [-8, 27.5, 0], 2.9, skin);
-  grid.capsule([-8.6, 29.4, 0], [-9.4, 28.4, 0], 2.3, INK);
+  grid.capsule([1, 3, 0], [0, 13, 0], 2.3, gi);
+  grid.capsule([1, 0, 0], [3, 0, 0], 1.7, GREEN);
+  grid.capsule([1, 13, 0], [12, 20, 0], 2.3, gi);
+  grid.capsule([14, 21, 0], [17, 24, 0], 2, ORANGE);
+  grid.capsule([0, 14, 0], [-4, 21, 0], 3.4, gi);
+  grid.capsule([-4, 20, 3], [2, 17, 5], 1.7, gi);
+  grid.capsule([4, 19, 5], [4, 20, 5], 2, ORANGE);
+  grid.capsule([-6, 20, -2], [-12, 16, -2], 1.7, gi);
+  grid.capsule([-13, 18, -2], [-13, 19, -2], 2, ORANGE);
+  head(grid, -7, 29, 0, 6.2);
   // Faixa preta: um anel na cintura e as duas pontas.
-  for (let x = -4; x <= 4; x++)
+  for (let x = -5; x <= 4; x++)
     for (let z = -4; z <= 4; z++)
-      for (let y = 14; y <= 15; y++) if ((x + 1) ** 2 + z ** 2 <= 12) grid.set(x, y, z, INK);
-  for (let i = 0; i < 4; i++) {
-    grid.set(-1 - i, 13 - i, 4, INK);
-    grid.set(1, 13 - i, 4, INK);
+      for (let y = 14; y <= 15; y++) if ((x + 0.5) ** 2 + z ** 2 <= 17) grid.set(x, y, z, INK);
+  for (let i = 0; i < 5; i++) {
+    grid.set(-2 - i, 13 - i, 4, INK);
+    grid.set(0, 13 - i, 4, INK);
   }
-  return finish(grid.surface(), 0.08, -0.35);
+  return finish(grid.surface(), 0.06, -0.22);
 }
 
 function map() {
   const grid = new Grid();
   const cities = [
-    { x: 4, z: 4, h: 13, r: 1.7 },
-    { x: 11, z: 6, h: 9, r: 1.9 },
+    { x: 9, z: 5, h: 13, r: 1.8 },
+    { x: 3, z: 8, h: 9, r: 1.9 },
     { x: 7, z: 11, h: 7, r: 2.2 },
     { x: 13, z: 12, h: 5, r: 1.6 },
     { x: 1, z: 10, h: 4, r: 1.6 },
   ];
-  const tones = ["#d9daf0", "#aeb1dd", "#8387c5", "#5054a1", "#3b3f86"];
+  const tones = ["#4a2a8c", "#6a3fc4", "#8b5cf0", "#b08cff", "#e0d0ff"];
   for (let x = 0; x < 16; x++)
     for (let z = 0; z < 16; z++) {
       const height = cities.reduce(
@@ -216,22 +280,24 @@ function map() {
       );
       const top = Math.round(height);
       for (let y = 0; y <= top; y++) grid.set(x, y, z, tones[Math.min(4, Math.floor(top / 2.4))]);
+      // Parte de baixo irregular: uma ilha flutuando.
+      const edge = Math.hypot(x - 7.5, z - 7.5);
+      const deep = Math.round(Math.max(1, 8 - edge * 0.85 + ((Math.floor(x / 3) + Math.floor(z / 3) * 2) % 3)));
+      for (let y = -1; y >= -deep; y--) grid.set(x, y, z, y < -4 ? "#241640" : "#38205f");
     }
-  // Marcador sobre a cidade que mais vende.
-  grid.capsule([4, 21, 4], [4, 21, 4], 2.6, GREEN);
-  grid.capsule([4, 17, 4], [4, 19, 4], 1.1, GREEN);
-  return finish(grid.surface(), 0.5, 0.72);
+  head(grid, 9, 18, 5, 5);
+  return finish(grid.surface(), 0.34, -0.5);
 }
 
 function car() {
   const grid = new Grid();
-  const body = "#1733c9";
-  const glass = "#cfe3f5";
+  const body = "#1f49ff";
+  const glass = "#bfe0ff";
   for (let x = 0; x < 26; x++)
     for (let z = 0; z < 12; z++) {
       for (let y = 2; y <= 6; y++) {
         const nose = (x === 0 || x === 25) && (y === 6 || z === 0 || z === 11);
-        if (!nose) grid.set(x, y, z, y === 4 ? "#fbdf4b" : body);
+        if (!nose) grid.set(x, y, z, y === 4 ? YELLOW : body);
       }
       for (let y = 7; y <= 11; y++) {
         const inset = Math.floor((y - 7) / 1.5);
@@ -247,15 +313,53 @@ function car() {
       for (let y = 0; y < 7; y++) {
         const d = Math.hypot(x - cx, y - 2.5);
         if (d > 3) continue;
-        for (const z of [-1, 0, 1, 10, 11, 12]) grid.set(x, y, z, d < 1.4 ? "#d9dbe0" : INK);
+        for (const z of [-1, 0, 1, 10, 11, 12]) grid.set(x, y, z, d < 1.4 ? "#d9dbe0" : "#2b2d36");
       }
   for (const z of [1, 2, 9, 10]) {
     grid.set(25, 5, z, "#fff6c9");
-    grid.set(0, 5, z, "#e2231a");
+    grid.set(0, 5, z, ORANGE);
   }
-  return finish(grid.surface(), 0.26, -0.62);
+  // O monstrinho sai pelo teto solar.
+  grid.limb([[8, 13, 6], [4, 17, 6], [3, 21, 6]], 1.4, 1.2, GREEN);
+  head(grid, 12, 17, 6, 5.6);
+  return finish(grid.surface(), 0.2, -0.5);
+}
+
+function rocket() {
+  const grid = new Grid();
+  for (let y = 0; y <= 32; y++) {
+    const radius = y < 4 ? 4.4 + y * 0.35 : y < 20 ? 6 : 6 * Math.sqrt(Math.max(0, 1 - ((y - 20) / 13) ** 2));
+    for (let x = -7; x <= 7; x++)
+      for (let z = -7; z <= 7; z++)
+        if (Math.hypot(x, z) <= radius) grid.set(x, y, z, y > 24 || y === 4 || y === 5 ? ORANGE : PAPER);
+  }
+  for (let i = 0; i < 7; i++)
+    for (let y = -4; y <= 8 - i; y++) {
+      if (y < i - 4) continue;
+      for (const w of [0, 1]) {
+        grid.set(6 + i, y - i, w, ORANGE);
+        grid.set(-6 - i, y - i, w, ORANGE);
+      }
+    }
+  // Janela com o olho do monstrinho.
+  const porthole = (radius: number, color: string) =>
+    grid.paint(-6, 6, 9, 21, (x, y) => (Math.hypot(x, y - 15) <= radius ? color : null));
+  porthole(4.6, INK);
+  porthole(3.8, GREEN);
+  const eye = (cx: number, radius: number, color: string) =>
+    grid.paint(-6, 6, 9, 21, (x, y) => (Math.hypot(x - cx, y - 15.5) <= radius ? color : null));
+  eye(-1.4, 2.1, "#ffffff");
+  eye(-1.2, 1.1, INK);
+  eye(2.4, 1.2, "#ffffff");
+  eye(2.4, 0.5, INK);
+  for (const [x, z, long] of [[0, 0, 11], [-2, 1, 8], [2, -1, 8], [0, 2, 7], [-1, -2, 6], [3, 1, 5], [-3, 0, 5]])
+    for (let i = 1; i <= long; i++)
+      for (const ox of [0, 1])
+        for (const oz of [0, 1])
+          grid.set(x + ox, -i, z + oz, i > long * 0.55 ? ORANGE : i > 2 ? YELLOW : "#fff3c4", "liquid");
+  return finish(grid.surface(), 0.05, 0.35, -0.36);
 }
 
 export function buildShapes(): Record<ShapeName, Shape> {
-  return { flask: flask(), karate: karate(), map: map(), car: car(), cursor: cursor() };
+  return { monster: monster(), karate: karate(), map: map(), car: car(), slime: slime(), rocket: rocket() };
 }

@@ -4,25 +4,30 @@ import { Contact } from "@/components/Contact";
 import { Experience } from "@/components/Experience";
 import { FlaskFallback } from "@/components/Flask";
 import { Header } from "@/components/Header";
-import { Line } from "@/components/Line";
+import { Sprites } from "@/components/Sprites";
 import { COMING_SOON, PROJECTS } from "@/data/projects";
-import { MANIFESTO, SERVICES, STEPS } from "@/data/site";
+import { FORMULAS, STEPS } from "@/data/site";
 
 export default function Home() {
   return (
     <>
-      <Line />
+      <div className="glow" aria-hidden="true" />
       <Experience />
       <Header />
       <main>
         <section className="hero">
-          <div className="stage" data-shape="flask" data-line-start>
+          <Sprites set="hero" />
+          <div className="stage" data-shape="monster">
             <FlaskFallback />
           </div>
           <div className="over wrap">
-            <h1 className="display">Ideias entram. Sistemas saem.</h1>
+            <h1>
+              <span className="pixel">Laboratório de software</span>
+              <span className="display">Ideias entram. Sistemas saem.</span>
+            </h1>
             <p className="lead">
-              Somos a Origem Labs, um laboratório de software. Criamos sistemas, sites e aplicativos sob medida.
+              Na Origem Labs, a gente mistura estratégia, design e código até virar sistema, site ou aplicativo sob
+              medida para a sua empresa.
             </p>
             <div className="actions">
               <a href="#projetos" className="pill solid">
@@ -35,15 +40,19 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="projetos">
+        <section id="projetos" className="projects">
+          <Sprites set="projects" />
           <div className="wrap over intro">
-            <h2 className="display">O que já saiu do laboratório</h2>
+            <h2>
+              <span className="pixel">Experiências que deram certo</span>
+              <span className="display">O que já saiu do laboratório</span>
+            </h2>
           </div>
           {PROJECTS.map((project, index) => (
             <article key={project.slug} className={`wrap chapter ${index % 2 ? "flip" : ""}`}>
               <div className="stage" data-shape={project.shape} />
               <div className="over copy">
-                <p className="kind">{project.kind}</p>
+                <p className="pixel">{project.kind}</p>
                 <h3 className="display">{project.title}</h3>
                 <p className="lead">{project.summary}</p>
                 {project.image ? (
@@ -78,43 +87,35 @@ export default function Home() {
           <p className="wrap over soon">Em breve: {COMING_SOON.join(", ")}.</p>
         </section>
 
-        <div className="cross" data-cross />
-
-        <section className="wrap manifesto">
-          <div className="over phrases">
-            {MANIFESTO.map((item) => (
-              <div key={item.title}>
-                <h2 className="outline-text" data-fill>
-                  {item.title}
-                </h2>
-                <p className="lead">{item.text}</p>
-              </div>
-            ))}
+        <section id="servicos" className="rail" data-rail>
+          <div className="rail-view">
+            <div className="wrap over rail-head">
+              <h2>
+                <span className="pixel">O que fazemos</span>
+                <span className="display">Fórmulas da casa</span>
+              </h2>
+              <div className="stage" data-shape="slime" />
+            </div>
+            <ul className="over">
+              {FORMULAS.map((card) => (
+                <li key={card.title}>
+                  <h3>{card.title}</h3>
+                  <p>{card.text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="stage" data-shape="cursor" />
         </section>
-
-        <div className="cross" data-cross />
-
-        <section id="servicos" className="wrap over">
-          <h2 className="display">O que fazemos</h2>
-          <dl className="services">
-            {SERVICES.map((service) => (
-              <div key={service.title}>
-                <dt>{service.title}</dt>
-                <dd>{service.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <div className="cross" data-cross />
 
         <section id="metodo" className="wrap over method">
-          <h2 className="display">Primeiro a gente ouve. Depois constrói.</h2>
+          <h2>
+            <span className="pixel">Como funciona</span>
+            <span className="display">A receita tem quatro doses</span>
+          </h2>
           <ol>
             {STEPS.map((step) => (
               <li key={step.title}>
+                <Image src={step.potion} alt="" width={107} height={173} />
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </li>

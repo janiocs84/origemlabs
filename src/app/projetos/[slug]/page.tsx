@@ -25,16 +25,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <>
+      <div className="glow" aria-hidden="true" />
       <Experience />
       <Header />
       <main>
         <section className="wrap project-top">
           <div className="over">
-            <p className="kind">
-              {project.kind}. {project.status}.
-            </p>
-            <h1 className="display">{project.title}</h1>
+            <h1>
+              <span className="pixel">{project.kind}</span>
+              <span className="display">{project.title}</span>
+            </h1>
             <p className="lead">{project.description}</p>
+            {project.image ? null : <p className="status">{project.status}</p>}
           </div>
           <div className="stage" data-shape={project.shape} />
         </section>

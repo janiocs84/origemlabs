@@ -5,6 +5,7 @@ import { PotionRunner } from "@/components/PotionRunner";
 export default function NotFound() {
   return (
     <>
+      <div className="glow" aria-hidden="true" />
       <Header />
       <main className="wrap over lost">
         <h1 className="display">Esta página não existe</h1>

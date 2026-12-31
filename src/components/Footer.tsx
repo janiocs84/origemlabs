@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/data/projects";
-import { SITE } from "@/data/site";
+import { MAILTO, SITE } from "@/data/site";
 
 export function Footer() {
   return (
@@ -10,6 +10,10 @@ export function Footer() {
         <div>
           <Image src="/img/labs_01.svg" alt="Origem Labs" width={150} height={47} className="h-10 w-auto" />
           <p className="mt-4 max-w-[34ch] text-white/75">{SITE.description}</p>
+          <p className="mt-4 flex flex-wrap gap-x-6">
+            <a href={MAILTO} className="py-2.5 underline">{SITE.email}</a>
+            <a href={`https://www.instagram.com/${SITE.instagram}`} className="py-2.5 underline">@{SITE.instagram}</a>
+          </p>
         </div>
         <ul className="grid gap-x-12 sm:grid-cols-2">
           {PROJECTS.map((project) => (

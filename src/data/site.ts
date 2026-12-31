@@ -2,6 +2,7 @@ export const SITE = {
   name: "Origem Labs",
   url: "https://origemlabs.com",
   email: "contato@origemlabs.com",
+  instagram: "origem_labs",
   /** Número com DDI e DDD, só dígitos (ex.: "5582999999999"). Vazio esconde o botão. */
   whatsapp: "",
   description:

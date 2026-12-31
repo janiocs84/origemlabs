@@ -19,6 +19,9 @@ export function Contact() {
             <a href={MAILTO} className={SITE.whatsapp ? "py-3 font-semibold underline" : "btn bg-ink text-white"}>
               {SITE.email}
             </a>
+            <a href={`https://www.instagram.com/${SITE.instagram}`} className="py-3 font-semibold underline">
+              @{SITE.instagram} no Instagram
+            </a>
           </div>
         </div>
         <Flask glass="#121316" liquid="#ffffff" className="-mb-6 hidden h-80 md:block" />

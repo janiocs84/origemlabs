@@ -11,6 +11,8 @@ export type Project = {
   stack: string[];
   image?: { src: string; alt: string; note: string };
   extraImage?: { src: string; alt: string };
+  /** Endereço público, quando o projeto está no ar */
+  url?: string;
   /** Forma que os cubos assumem neste projeto */
   shape: ShapeName;
 };
@@ -65,6 +67,51 @@ export const PROJECTS: Project[] = [
       note: "Tela real do sistema, com dados fictícios.",
     },
     shape: "map",
+  },
+  {
+    slug: "vertice",
+    title: "Vértice",
+    kind: "Assistência 24h",
+    status: "Sistema da Origem Labs",
+    summary: "A central de assistência 24h da proteção veicular: do pedido de socorro até o guincho chegar, em um quadro só.",
+    description:
+      "Quando o carro para, a associação abre o chamado no Vértice, aciona o guincho e acompanha tudo ao vivo. O associado recebe um link e vê o guincho chegando no mapa, sem baixar aplicativo.",
+    features: [
+      { title: "Quadro de chamados", text: "Triagem, guincho a caminho, no local e concluído, com o tempo de cada um." },
+      { title: "Guincho no mapa", text: "Posição ao vivo para a central e para quem está esperando na rua." },
+      { title: "Cálculo do guincho", text: "Quilometragem dos três trechos da viagem, com a franquia já descontada." },
+      { title: "Eventos e sinistros", text: "Documentos, vistoria e regulação seguem no mesmo sistema." },
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "Vercel"],
+    image: {
+      src: "/projetos/vertice.webp",
+      alt: "Quadro de assistência 24h do Vértice, com chamados separados por etapa",
+      note: "Tela real do sistema, com dados fictícios.",
+    },
+    shape: "tow",
+  },
+  {
+    slug: "gobox",
+    title: "GoBox",
+    kind: "Plataforma de TV indoor",
+    status: "Sistema da Origem Labs",
+    summary: "Transforma a TV da padaria, da academia ou da clínica em mídia, com tudo controlado de um painel na internet.",
+    description:
+      "Quem tem uma rede de telas monta a programação no painel e a TV atualiza sozinha, sem pen drive. O GoBox reúne o site de vendas, o cadastro com pagamento, o painel do cliente e o player que roda na TV.",
+    features: [
+      { title: "Tela pareada por código", text: "A TV mostra um PIN, você digita no painel e ela entra na rede." },
+      { title: "Programação à distância", text: "Vídeos e imagens trocados de qualquer lugar, em tempo real." },
+      { title: "Letreiro e notícias", text: "Recados e manchetes passando junto com os anúncios." },
+      { title: "Assinatura integrada", text: "Cadastro, cobrança por tela e gestão dos clientes no mesmo sistema." },
+    ],
+    stack: ["JavaScript", "Next.js", "Supabase", "Asaas"],
+    image: {
+      src: "/projetos/gobox.webp",
+      alt: "Página inicial do GoBox, com uma pessoa diante de uma TV vertical em um fundo laranja",
+      note: "Página inicial do GoBox.",
+    },
+    url: "https://gobox.origemlabs.com",
+    shape: "tv",
   },
   {
     slug: "jr-protecao-veicular",

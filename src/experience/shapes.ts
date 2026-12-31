@@ -10,7 +10,7 @@ export type Shape = {
   yaw: number;
   roll: number;
 };
-export type ShapeName = "monster" | "karate" | "map" | "car" | "slime" | "rocket";
+export type ShapeName = "monster" | "karate" | "map" | "car" | "tv" | "tow" | "slime" | "rocket";
 
 const PAPER = "#f7f4ec";
 const INK = "#1b1d22";
@@ -325,6 +325,81 @@ function car() {
   return finish(grid.surface(), 0.2, -0.5);
 }
 
+function tv() {
+  const grid = new Grid();
+  const bars = ["#fff3c4", YELLOW, "#4cc3ff", "#8b5cf0", "#ff4f8b", "#1f49ff"];
+  for (let x = 0; x < 34; x++)
+    for (let y = 0; y < 22; y++) {
+      const corner = (x === 0 || x === 33) && (y === 0 || y === 21);
+      if (corner) continue;
+      const frame = x < 2 || x > 31 || y < 2 || y > 19;
+      for (let z = 0; z < 4; z++) grid.set(x, y, z, z < 2 ? "#2b2d36" : ORANGE);
+      if (!frame) {
+        // A tela fica um cubo para dentro da moldura.
+        grid.set(x, y, 3, y < 5 ? INK : bars[Math.floor((x - 2) / 5)]);
+      } else grid.set(x, y, 4, ORANGE);
+    }
+  // Letreiro no rodapé da tela.
+  for (const x of [4, 5, 6, 8, 9, 11, 12, 13, 14, 24, 25, 27, 28, 29]) grid.set(x, 3, 3, LIME);
+  grid.capsule([17, -3, 1], [17, 0, 1], 1.6, "#2b2d36");
+  for (let x = 10; x <= 24; x++) for (let z = -2; z <= 5; z++) grid.set(x, -5, z, "#2b2d36");
+  // O monstrinho atravessa a tela e segura a moldura.
+  grid.capsule([17, 8, 3], [17, 10, 7], 5.4, GREEN);
+  grid.limb([[13, 8, 7], [8, 5, 8], [6, 2, 6]], 1.9, 1.5, GREEN);
+  grid.limb([[21, 9, 7], [29, 13, 9], [32, 20, 7]], 1.9, 1.5, GREEN);
+  grid.capsule([6, 1, 6], [6, 1, 6], 2.1, LIME);
+  grid.capsule([32, 22, 5], [32, 22, 5], 2.1, LIME);
+  head(grid, 17, 15, 9, 7);
+  return finish(grid.surface(), 0.1, -0.42);
+}
+
+function tow() {
+  const grid = new Grid();
+  const violet = "#6d3df5";
+  const glass = "#bfe0ff";
+  const dark = "#2b2d36";
+  // Chassi e plataforma.
+  for (let x = 0; x < 42; x++)
+    for (let z = 0; z < 12; z++) {
+      for (let y = 2; y <= 4; y++) grid.set(x, y, z, x === 41 ? PAPER : dark);
+      if (x < 28) grid.set(x, 5, z, z === 0 || z === 11 ? (x % 4 < 2 ? YELLOW : INK) : "#b9bcc6");
+    }
+  // Cabine.
+  for (let x = 29; x < 42; x++)
+    for (let z = 0; z < 12; z++)
+      for (let y = 5; y <= 16; y++) {
+        if (x > 41 - Math.max(0, y - 11) * 0.8) continue;
+        const side = (z === 0 || z === 11) && x > 31 && x < 38 && y > 10 && y < 15;
+        const front = x > 36 && y > 10 && y < 16 && z > 0 && z < 11;
+        grid.set(x, y, z, side || front ? glass : y === 8 ? YELLOW : violet);
+      }
+  for (const z of [1, 2, 9, 10]) grid.set(41, 6, z, "#fff6c9");
+  const wheel = (cx: number, cy: number, radius: number, sides: number[]) => {
+    for (let x = Math.floor(cx - radius); x <= cx + radius; x++)
+      for (let y = Math.floor(cy - radius); y <= cy + radius; y++) {
+        const d = Math.hypot(x - cx, y - cy);
+        if (d <= radius) for (const z of sides) grid.set(x, y, z, d < radius * 0.45 ? "#d9dbe0" : dark);
+      }
+  };
+  for (const cx of [6.5, 14.5, 35.5]) wheel(cx, 2.5, 3.2, [-1, 0, 1, 10, 11, 12]);
+  // Carro socorrido em cima da plataforma.
+  for (let x = 2; x < 25; x++)
+    for (let z = 2; z < 10; z++) {
+      for (let y = 7; y <= 10; y++) grid.set(x, y, z, "#ff4f6b");
+      for (let y = 11; y <= 14; y++) {
+        const inset = y - 11;
+        if (x < 7 + inset || x > 19 - inset * 1.5) continue;
+        grid.set(x, y, z, y === 14 || x === 13 ? "#ff4f6b" : glass);
+      }
+    }
+  for (const cx of [6.5, 19.5]) wheel(cx, 7.5, 2.1, [1, 2, 9, 10]);
+  // O monstrinho sai do teto e ergue o giroflex.
+  grid.limb([[31, 17, 6], [26, 20, 6], [25, 25, 6]], 1.5, 1.3, GREEN);
+  grid.capsule([25, 28, 6], [25, 30, 6], 2, ORANGE);
+  head(grid, 34, 22, 6, 5.8);
+  return finish(grid.surface(), 0.2, -0.5);
+}
+
 function rocket() {
   const grid = new Grid();
   for (let y = 0; y <= 32; y++) {
@@ -361,5 +436,5 @@ function rocket() {
 }
 
 export function buildShapes(): Record<ShapeName, Shape> {
-  return { monster: monster(), karate: karate(), map: map(), car: car(), slime: slime(), rocket: rocket() };
+  return { monster: monster(), karate: karate(), map: map(), car: car(), tv: tv(), tow: tow(), slime: slime(), rocket: rocket() };
 }

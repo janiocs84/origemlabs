@@ -37,6 +37,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </h1>
             <p className="lead">{project.description}</p>
             {project.image ? null : <p className="status">{project.status}</p>}
+            {project.url ? (
+              <div className="actions">
+                <a href={project.url} className="pill solid">
+                  Abrir o {project.title}
+                </a>
+              </div>
+            ) : null}
           </div>
           <div className="stage" data-shape={project.shape} />
         </section>

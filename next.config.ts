@@ -11,6 +11,8 @@ const OLD_PROJECTS = [
 ];
 
 const nextConfig: NextConfig = {
+  // A Hostinger bloqueia as conexões locais que o Turbopack usa para falar com processos filhos.
+  experimental: { turbopackPluginRuntimeStrategy: "workerThreads" },
   async redirects() {
     return OLD_PROJECTS.map((slug) => ({
       source: `/projetos/${slug}`,

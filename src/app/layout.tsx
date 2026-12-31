@@ -1,45 +1,28 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
-import { DynamicFavicon } from "@/components/layout/DynamicFavicon";
+import { Schibsted_Grotesk } from "next/font/google";
+import { SITE } from "@/data/site";
 import "./globals.css";
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
+const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "OrigemLabs — Engenharia de Software de Alta Performance",
-  description:
-    "Criamos o código que impulsiona sistemas e dá vida a universos digitais. Engenharia de software e desenvolvimento web.",
-  icons: {
-    icon: [{ url: "/fav_01.svg", type: "image/svg+xml" }],
+  metadataBase: new URL(SITE.url),
+  title: { default: "Origem Labs | Sistemas, sites e aplicativos sob medida", template: "%s | Origem Labs" },
+  description: SITE.description,
+  icons: { icon: [{ url: "/fav_01.svg", type: "image/svg+xml" }] },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: SITE.name,
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full bg-background font-sans text-foreground">
-        <DynamicFavicon />
-        {children}
-      </body>
+    <html lang="pt-BR" className={schibsted.variable}>
+      <body>{children}</body>
     </html>
   );
 }

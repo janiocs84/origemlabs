@@ -1,122 +1,83 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import {
-  getAllProjectSlugs,
-  getProjectBySlug,
-} from "@/data/projects";
+import { Contact } from "@/components/Contact";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { PROJECTS, getProjectBySlug } from "@/data/projects";
 
-type ProjectPageProps = {
-  params: Promise<{ slug: string }>;
-};
+type ProjectPageProps = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return getAllProjectSlugs().map((slug) => ({ slug }));
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return PROJECTS.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: ProjectPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
-
-  if (!project) {
-    return { title: "Projeto não encontrado — OrigemLabs" };
-  }
-
-  return {
-    title: `${project.title} — OrigemLabs`,
-    description: project.summary,
-  };
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+  const project = getProjectBySlug((await params).slug);
+  return project ? { title: project.title, description: project.summary } : {};
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
-
+  const project = getProjectBySlug((await params).slug);
   if (!project) notFound();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6 md:px-10">
-        <Link
-          href="/#portfolio"
-          className="font-display text-lg font-semibold tracking-tight"
-        >
-          Origem
-          <span className="text-accent">Labs</span>
-        </Link>
-        <Link
-          href="/#portfolio"
-          className="text-sm text-muted transition-colors hover:text-accent"
-        >
-          ← Voltar ao portfólio
-        </Link>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-6 pb-24 md:px-10">
-        <div
-          className="relative mt-4 aspect-[16/10] overflow-hidden rounded-2xl border border-white/10"
-          data-image-placeholder="true"
-          data-project-slug={project.slug}
-          data-replace-src={project.image}
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `
-                radial-gradient(ellipse 80% 60% at 80% 10%, ${project.accent}33, transparent 55%),
-                radial-gradient(ellipse 70% 50% at 10% 90%, ${project.accent}22, transparent 50%),
-                linear-gradient(160deg, #1a1c20 0%, #121316 55%, #161a12 100%)
-              `,
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-        </div>
-
-        <div className="mt-10 max-w-3xl">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            {project.category} · {project.year}
-          </span>
-          <h1 className="font-display mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            {project.title}
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-muted">
-            {project.description}
-          </p>
-
-          <div className="mt-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-              Stack
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <li
-                  key={tech}
-                  className="border border-white/10 bg-white/[0.03] px-3 py-1.5 text-sm text-foreground/90"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
+    <>
+      <Header />
+      <main>
+        <section style={{ background: project.colors.field, color: project.colors.text }}>
+          <div className="wrap grid items-end gap-x-14 gap-y-5 pt-14 pb-10 md:grid-cols-[1fr_1fr] md:pt-20">
+            <div>
+              <h1 className="title">{project.title}</h1>
+              <p className="mt-3 font-semibold">
+                {project.kind}. {project.status}.
+              </p>
+            </div>
+            <p className="max-w-[52ch] text-lg">{project.description}</p>
           </div>
+          <figure className="wrap pb-14 md:pb-20">
+            <Image
+              src={project.image}
+              alt={project.imageAlt}
+              width={1600}
+              height={1000}
+              priority
+              sizes="(min-width: 1280px) 1240px, 100vw"
+              className="h-auto w-full rounded-lg ring-1 ring-current/30"
+            />
+            {project.imageNote ? <figcaption className="mt-3 text-sm">{project.imageNote}</figcaption> : null}
+          </figure>
+        </section>
 
-          <div className="mt-12 flex flex-col gap-4 sm:flex-row">
-            <Link
-              href="/#contato"
-              className="inline-flex items-center justify-center bg-accent px-7 py-3.5 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
-            >
-              Quero um projeto assim
-            </Link>
-            <Link
-              href="/#portfolio"
-              className="inline-flex items-center justify-center border border-white/15 px-7 py-3.5 text-sm text-foreground transition-colors hover:border-accent/40 hover:text-accent"
-            >
-              Ver outros projetos
-            </Link>
+        <section className="wrap grid gap-x-14 gap-y-10 py-16 md:grid-cols-[1fr_2fr] md:py-24">
+          <div>
+            <h2 className="title">O que ele faz</h2>
+            <p className="mt-6 text-ink/75">Feito com {project.stack.join(", ")}.</p>
           </div>
-        </div>
+          <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+            {project.features.map((feature) => (
+              <div key={feature.title}>
+                <dt className="text-xl font-bold tracking-tight">{feature.title}</dt>
+                <dd className="mt-2">{feature.text}</dd>
+              </div>
+            ))}
+          </dl>
+          {project.extraImage ? (
+            <Image
+              src={project.extraImage.src}
+              alt={project.extraImage.alt}
+              width={1600}
+              height={1000}
+              sizes="(min-width: 1280px) 1240px, 100vw"
+              className="h-auto w-full rounded-lg ring-1 ring-current/30 md:col-span-2"
+            />
+          ) : null}
+        </section>
+        <Contact />
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

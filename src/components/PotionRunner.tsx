@@ -490,14 +490,21 @@ export function PotionRunner() {
     const stored = Number(window.localStorage.getItem("origem-potion-best") || 0);
     if (!Number.isNaN(stored)) {
       bestRef.current = stored;
-      setBest(stored);
     }
 
     const preferSound = loadGameAudioPreference();
-    setSoundOn(preferSound);
     if (preferSound) setGameAudioEnabled(true);
 
-    return () => stopMusic();
+    // Estado lido do navegador: aplicado no próximo quadro, fora do corpo do efeito.
+    const frame = requestAnimationFrame(() => {
+      setBest(bestRef.current);
+      setSoundOn(preferSound);
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      stopMusic();
+    };
   }, []);
 
   useEffect(() => {

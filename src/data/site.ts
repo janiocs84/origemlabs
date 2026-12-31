@@ -1,71 +1,36 @@
-export type Solution = {
-  id: string;
-  title: string;
-  description: string;
-  highlight: string;
-};
+export const SITE = {
+  name: "Origem Labs",
+  url: "https://origemlabs.com",
+  email: "contato@origemlabs.com",
+  /** Número com DDI e DDD, só dígitos (ex.: "5582999999999"). Vazio esconde o botão. */
+  whatsapp: "",
+  description:
+    "Sistemas, sites e aplicativos sob medida para empresas, associações e federações.",
+} as const;
 
-export const SOLUTIONS: Solution[] = [
-  {
-    id: "landing",
-    title: "Landing Pages de alta conversão",
-    description:
-      "Páginas imersivas, rápidas e orientadas a conversão — do primeiro scroll ao CTA, com performance e narrativa visual impecáveis.",
-    highlight: "Conversão",
-  },
-  {
-    id: "gestao",
-    title: "Plataformas de gestão",
-    description:
-      "Sistemas sob medida para operações, times e dados. Fluxos claros, painéis precisos e arquitetura preparada para crescer.",
-    highlight: "Operação",
-  },
-  {
-    id: "escala",
-    title: "Ecossistemas de alta escala",
-    description:
-      "Produtos digitais que conectam usuários, serviços e integrações com resiliência, observabilidade e engenharia de ponta.",
-    highlight: "Escala",
-  },
-  {
-    id: "pdv",
-    title: "Operações & PDV",
-    description:
-      "Soluções para o chão de loja e retaguarda: PDV, estoque, vendas e sincronização em tempo real com o restante do negócio.",
-    highlight: "Retail",
-  },
-];
+export const MAILTO = `mailto:${SITE.email}?subject=${encodeURIComponent("Quero conversar sobre um projeto")}`;
 
-export const TECH_STACK = [
-  { name: "Next.js", category: "Frontend" },
-  { name: "React", category: "Frontend" },
-  { name: "TypeScript", category: "Linguagem" },
-  { name: "Tailwind CSS", category: "UI" },
-  { name: "Framer Motion", category: "Motion" },
-  { name: "Three.js", category: "3D" },
-  { name: "Node.js", category: "Backend" },
-  { name: "PostgreSQL", category: "Dados" },
-  { name: "Prisma", category: "ORM" },
-  { name: "AWS", category: "Cloud" },
-  { name: "Docker", category: "Infra" },
-  { name: "Vercel", category: "Deploy" },
+export const SERVICES = [
+  {
+    title: "Sistemas de gestão",
+    text: "Painéis, cadastros, permissões, metas e comissões em um lugar só, ligados ao sistema que a empresa já usa.",
+    example: "mutual-lab",
+  },
+  {
+    title: "Operação em tempo real",
+    text: "Telas para quem trabalha no balcão, na quadra ou na rua, que continuam funcionando quando a internet cai.",
+    example: "karate-lab",
+  },
+  {
+    title: "Sites que geram contato",
+    text: "Páginas rápidas e claras, com pedido de cotação que chega pronto no WhatsApp da equipe.",
+    example: "jr-protecao-veicular",
+  },
 ] as const;
 
-export const FOOTER_LINKS = {
-  produto: [
-    { label: "Portfólio", href: "#portfolio" },
-    { label: "Soluções", href: "#solucoes" },
-    { label: "Tech Stack", href: "#tech" },
-    { label: "Contato", href: "#contato" },
-  ],
-  empresa: [
-    { label: "Sobre", href: "#topo" },
-    { label: "Engenharia", href: "#solucoes" },
-    { label: "Carreiras", href: "#contato" },
-  ],
-  social: [
-    { label: "LinkedIn", href: "https://linkedin.com" },
-    { label: "GitHub", href: "https://github.com" },
-    { label: "Instagram", href: "https://instagram.com" },
-  ],
-} as const;
+export const STEPS = [
+  { title: "Conversa", text: "Você conta o problema e quem vai usar." },
+  { title: "Protótipo", text: "Você vê e clica antes de a construção começar." },
+  { title: "Construção", text: "Entregas em partes, para corrigir cedo." },
+  { title: "No ar", text: "Publicação, acompanhamento e ajustes." },
+] as const;

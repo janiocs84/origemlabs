@@ -117,15 +117,28 @@ export const PROJECTS: Project[] = [
     slug: "jr-protecao-veicular",
     title: "JR Proteção Veicular",
     kind: "Site institucional e cotação",
-    status: "Nova versão em criação",
-    summary: "Um site novo, do zero, para quem quer proteger moto, carro ou caminhão e resolver tudo pelo celular.",
+    status: "Site da Origem Labs",
+    summary:
+      "O site da JR refeito do zero: um carro em 3D gira conforme você rola a página e mostra o que cada proteção cobre.",
     description:
-      "A JR já tem público e história. O novo site organiza as informações da associação e encurta o caminho entre a dúvida e o pedido de cotação.",
+      "A JR atende o Nordeste inteiro e precisava de um site à altura. Cada proteção virou uma cena com o carro, e o caminho até a cotação ficou curto.",
     features: [
-      { title: "Cotação simples", text: "Poucos campos, e a conversa continua no WhatsApp." },
+      { title: "Carro em 3D", text: "A rolagem gira o carro e aponta a parte protegida em cada cena." },
+      { title: "Cotação no WhatsApp", text: "Poucos campos, e a mensagem já chega pronta para o atendente." },
+      { title: "Suporte 24h à mão", text: "O telefone de emergência aparece grande, para quem está na estrada." },
       { title: "Feito para o celular", text: "Botões grandes e leitura fácil na rua." },
     ],
     stack: ["HTML", "CSS", "JavaScript"],
+    image: {
+      src: "/projetos/jr-protecao-veicular.webp",
+      alt: "Página inicial da JR Proteção Veicular, com um SUV azul e a frase: Você dirige. A JR protege.",
+      note: "Carro em 3D baseado em “Byd Song Plus”, de MattDoesBlender, CC BY 4.0, com alterações.",
+    },
+    extraImage: {
+      src: "/projetos/jr-protecao-veicular-suporte.webp",
+      alt: "Seção de suporte 24 horas do site da JR, em azul-escuro, com o telefone de emergência",
+    },
+    url: "https://jrprotecaoveicular.com.br",
     shape: "car",
   },
 ];

@@ -40,7 +40,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             {project.url ? (
               <div className="actions">
                 <a href={project.url} className="pill solid">
-                  Abrir o {project.title}
+                  Abrir o site
                 </a>
               </div>
             ) : null}
